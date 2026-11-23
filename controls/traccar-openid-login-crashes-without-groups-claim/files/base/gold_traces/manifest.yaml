@@ -1,0 +1,175 @@
+# Gold-traces manifest for traccar (managed by the appmap-gold-traces skill).
+# HOW to record is in `commands`; WHAT to record is in `entries`.
+# Commands run from this file's parent directory, the repository root. Recordings are read from
+# appmap.yml's appmap_dir (build/appmap); the JUnit recorder writes them under build/appmap/junit/.
+
+schema_version: 2
+
+commands:
+  framework: gradle
+  # `-Pappmap` attaches the AppMap agent to the test task (see build.gradle). The plugin's own
+  # `appmap` task is skipped by Gradle 9 as NO-SOURCE, so it is not used.
+  runner: ./gradlew test
+  # -Pappmap: attach the agent. -PappmapIgnoreTestFailures: a failing assertion is still a valid
+  # behavioral snapshot; the test task exits 0 so the engine reads the recording.
+  args: -Pappmap -PappmapIgnoreTestFailures=true --console=plain
+  # The build has no toolchain block, so the test JVM is the one that launches Gradle. JAVA_HOME
+  # in the environment must be a JDK 21 or newer (Temurin 25 was used for the recorded baselines).
+entries:
+  # The application's core behavior: a device message arrives on a protocol port, the decoder
+  # identifies the device through the connection manager and turns the bytes into a Position.
+  # The project's decoder tests run the decoder against a mocked connection manager and cache.
+  - feature: protocol-decoding
+    test_file: src/test/java/org/traccar/protocol/OsmAndProtocolDecoderTest.java
+    test_name: OsmAndProtocolDecoderTest.testDecodeJson
+    appmap_path: junit/org_traccar_protocol_OsmAndProtocolDecoderTest_testDecodeJson.appmap.json
+    summary: "HTTP-based device protocol (OsmAnd): JSON messages decoded to positions, device session looked up, an HTTP response sent back to the device."
+  - feature: protocol-decoding
+    test_file: src/test/java/org/traccar/protocol/GotopProtocolDecoderTest.java
+    test_name: GotopProtocolDecoderTest.testDecode
+    appmap_path: junit/org_traccar_protocol_GotopProtocolDecoderTest_testDecode.appmap.json
+    summary: "Text device protocol (Gotop): messages decoded to positions through the shared decoder base class."
+  - feature: protocol-decoding
+    test_file: src/test/java/org/traccar/protocol/GalileoProtocolDecoderTest.java
+    test_name: GalileoProtocolDecoderTest.testDecode
+    appmap_path: junit/org_traccar_protocol_GalileoProtocolDecoderTest_testDecode.appmap.json
+    summary: "Binary device protocol (Galileo): framed binary messages decoded to positions, including the device login frame."
+
+  # The position pipeline: the handlers a decoded position passes through before it is stored.
+  - feature: position-pipeline
+    test_file: src/test/java/org/traccar/handler/FilterHandlerTest.java
+    test_name: FilterHandlerTest.testFilter
+    appmap_path: junit/org_traccar_handler_FilterHandlerTest_testFilter.appmap.json
+    summary: "Filter handler: a valid position passes, invalid, zero, future, duplicate and static positions are dropped (positive and negative branches)."
+  - feature: position-pipeline
+    test_file: src/test/java/org/traccar/handler/DistanceHandlerTest.java
+    test_name: DistanceHandlerTest.testCalculateDistance
+    appmap_path: junit/org_traccar_handler_DistanceHandlerTest_testCalculateDistance.appmap.json
+    summary: "Distance handler: distance and total distance accumulated from the previous cached position."
+  - feature: position-pipeline
+    test_file: src/test/java/org/traccar/handler/ComputedAttributesTest.java
+    test_name: ComputedAttributesTest.testComputedAttributes
+    appmap_path: junit/org_traccar_handler_ComputedAttributesTest_testComputedAttributes.appmap.json
+    summary: "Computed attributes: expressions evaluated against a position's attributes."
+
+  # Event detection on the position stream.
+  - feature: events
+    test_file: src/test/java/org/traccar/handler/events/OverspeedEventHandlerTest.java
+    test_name: OverspeedEventHandlerTest.testOverspeedEventHandler
+    appmap_path: junit/org_traccar_handler_events_OverspeedEventHandlerTest_testOverspeedEventHandler.appmap.json
+    summary: "Overspeed detection: the state machine over speed limit, minimal duration and geofence limit, with the no-event branches."
+  - feature: events
+    test_file: src/test/java/org/traccar/handler/events/MotionEventHandlerTest.java
+    test_name: MotionEventHandlerTest.testMotionWithPosition
+    appmap_path: junit/org_traccar_handler_events_MotionEventHandlerTest_testMotionWithPosition.appmap.json
+    summary: "Motion detection: moving and stopped transitions from consecutive positions."
+  - feature: events
+    test_file: src/test/java/org/traccar/handler/events/MaintenanceEventHandlerTest.java
+    test_name: MaintenanceEventHandlerTest.testMaintenanceEventHandler
+    appmap_path: junit/org_traccar_handler_events_MaintenanceEventHandlerTest_testMaintenanceEventHandler.appmap.json
+    summary: "Maintenance events: a maintenance interval crossed on total distance, and not crossed."
+  - feature: events
+    test_file: src/test/java/org/traccar/handler/events/AlarmEventHandlerTest.java
+    test_name: AlarmEventHandlerTest.testAlarmEventHandler
+    appmap_path: junit/org_traccar_handler_events_AlarmEventHandlerTest_testAlarmEventHandler.appmap.json
+    summary: "Alarm events: an alarm attribute on a position becomes an event."
+
+  # Reports over stored positions (storage mocked by the project's test).
+  - feature: reports
+    test_file: src/test/java/org/traccar/reports/ReportUtilsTest.java
+    test_name: ReportUtilsTest.testDetectTripsSimple
+    appmap_path: junit/org_traccar_reports_ReportUtilsTest_testDetectTripsSimple.appmap.json
+    summary: "Trip detection over a position series: one trip found with its start, end, distance and duration."
+  - feature: reports
+    test_file: src/test/java/org/traccar/reports/ReportUtilsTest.java
+    test_name: ReportUtilsTest.testDetectStopsSimple
+    appmap_path: junit/org_traccar_reports_ReportUtilsTest_testDetectStopsSimple.appmap.json
+    summary: "Stop detection over a position series: one stop found."
+
+  # Geofences and calendars, which decide whether a position is inside an area and whether a rule
+  # is active at a time.
+  - feature: geofence
+    test_file: src/test/java/org/traccar/geofence/GeofencePolygonTest.java
+    test_name: GeofencePolygonTest.testContainsPolygon
+    appmap_path: junit/org_traccar_geofence_GeofencePolygonTest_testContainsPolygon.appmap.json
+    summary: "Polygon geofence: a point inside and a point outside (positive and negative)."
+  - feature: geofence
+    test_file: src/test/java/org/traccar/geofence/GeofenceCircleTest.java
+    test_name: GeofenceCircleTest.testContainsCircle
+    appmap_path: junit/org_traccar_geofence_GeofenceCircleTest_testContainsCircle.appmap.json
+    summary: "Circle geofence: inside and outside by distance from the centre."
+  - feature: geofence
+    test_file: src/test/java/org/traccar/geofence/GeofencePolylineTest.java
+    test_name: GeofencePolylineTest.testContainsPolyline1Interval
+    appmap_path: junit/org_traccar_geofence_GeofencePolylineTest_testContainsPolyline1Interval.appmap.json
+    summary: "Polyline geofence: inside and outside by distance from the line."
+  - feature: calendar
+    test_file: src/test/java/org/traccar/calendar/CalendarTest.java
+    test_name: CalendarTest.testCalendar
+    appmap_path: junit/org_traccar_calendar_CalendarTest_testCalendar.appmap.json
+    summary: "Calendar rule: a time inside and outside a recurring iCalendar period."
+
+  # Output formatting and configuration.
+  - feature: geocoder
+    test_file: src/test/java/org/traccar/geocoder/AddressFormatTest.java
+    test_name: AddressFormatTest.testFormat
+    appmap_path: junit/org_traccar_geocoder_AddressFormatTest_testFormat.appmap.json
+    summary: "Address formatting from geocoder components with several format strings."
+  - feature: forwarding
+    test_file: src/test/java/org/traccar/forward/PositionForwarderUrlTest.java
+    test_name: PositionForwarderUrlTest.testFormatRequest
+    appmap_path: junit/org_traccar_forward_PositionForwarderUrlTest_testFormatRequest.appmap.json
+    summary: "Position forwarding: the outbound URL built from a position's fields."
+  - feature: config
+    test_file: src/test/java/org/traccar/config/ConfigTest.java
+    test_name: ConfigTest.testFormat
+    appmap_path: junit/org_traccar_config_ConfigTest_testFormat.appmap.json
+    summary: "Configuration: keys with formatted defaults and typed reads."
+
+  - feature: events
+    test_file: src/test/java/org/traccar/session/state/NewMotionProcessorTest.java
+    test_name: NewMotionProcessorTest.testMotionDetected
+    appmap_path: junit/org_traccar_session_state_NewMotionProcessorTest_testMotionDetected.appmap.json
+    summary: "The newer trip logic: motion detected from consecutive positions."
+
+  # Focused probe (stage 5): OpenID login against a local identity provider and the real storage layer (H2), covering LoginService.login and OpenIdProvider.handleCallback, which no project test runs.
+  - feature: openid-login
+    test_file: src/test/java/org/traccar/database/OpenIdLoginProbeTest.java
+    test_name: OpenIdLoginProbeTest.aFirstLoginFromTheAdminGroupCreatesAnAdministrator
+    appmap_path: junit/org_traccar_database_OpenIdLoginProbeTest_aFirstLoginFromTheAdminGroupCreatesAnAdministrator.appmap.json
+    summary: "First OpenID login of a member of the admin group: the user row is inserted with administrator true."
+  - feature: openid-login
+    test_file: src/test/java/org/traccar/database/OpenIdLoginProbeTest.java
+    test_name: OpenIdLoginProbeTest.anExistingUserAddedToTheAdminGroupBecomesAnAdministrator
+    appmap_path: junit/org_traccar_database_OpenIdLoginProbeTest_anExistingUserAddedToTheAdminGroupBecomesAnAdministrator.appmap.json
+    summary: "Existing plain user now in the admin group logs in through OpenID: the stored administrator flag should become true."
+  - feature: openid-login
+    test_file: src/test/java/org/traccar/database/OpenIdLoginProbeTest.java
+    test_name: OpenIdLoginProbeTest.anExistingAdministratorRemovedFromTheAdminGroupIsDemoted
+    appmap_path: junit/org_traccar_database_OpenIdLoginProbeTest_anExistingAdministratorRemovedFromTheAdminGroupIsDemoted.appmap.json
+    summary: "Existing administrator no longer in the admin group logs in: the stored flag should become false."
+  - feature: openid-login
+    test_file: src/test/java/org/traccar/database/OpenIdLoginProbeTest.java
+    test_name: OpenIdLoginProbeTest.aRenamedUserGetsTheNewNameOnLogin
+    appmap_path: junit/org_traccar_database_OpenIdLoginProbeTest_aRenamedUserGetsTheNewNameOnLogin.appmap.json
+    summary: "Existing user whose provider name changed logs in: the stored name should follow."
+  - feature: openid-login
+    test_file: src/test/java/org/traccar/database/OpenIdLoginProbeTest.java
+    test_name: OpenIdLoginProbeTest.withoutAnAdminGroupAnExistingAdministratorStaysAnAdministrator
+    appmap_path: junit/org_traccar_database_OpenIdLoginProbeTest_withoutAnAdminGroupAnExistingAdministratorStaysAnAdministrator.appmap.json
+    summary: "No admin group configured, an existing administrator logs in through OpenID: the stored flag must stay true."
+  - feature: openid-login
+    test_file: src/test/java/org/traccar/database/OpenIdLoginProbeTest.java
+    test_name: OpenIdLoginProbeTest.withoutAnAdminGroupAnExistingPlainUserStaysAPlainUser
+    appmap_path: junit/org_traccar_database_OpenIdLoginProbeTest_withoutAnAdminGroupAnExistingPlainUserStaysAPlainUser.appmap.json
+    summary: "No admin group configured, an existing plain user logs in through OpenID: the stored flag must stay false."
+  - feature: openid-login
+    test_file: src/test/java/org/traccar/database/OpenIdLoginProbeTest.java
+    test_name: OpenIdLoginProbeTest.aProviderThatSendsNoGroupsClaimStillLogsTheUserInWhenNoGroupIsRequired
+    appmap_path: junit/org_traccar_database_OpenIdLoginProbeTest_aProviderThatSendsNoGroupsClaimStillLogsTheUserInWhenNoGroupIsRequired.appmap.json
+    summary: "Provider sends no groups claim and no group is required: login succeeds."
+  - feature: openid-login
+    test_file: src/test/java/org/traccar/database/OpenIdLoginProbeTest.java
+    test_name: OpenIdLoginProbeTest.aProviderThatSendsNoGroupsClaimIsRefusedWhenAnAllowGroupIsRequired
+    appmap_path: junit/org_traccar_database_OpenIdLoginProbeTest_aProviderThatSendsNoGroupsClaimIsRefusedWhenAnAllowGroupIsRequired.appmap.json
+    summary: "Provider sends no groups claim while an allow group is required: login must be refused with a security error, not crash."

@@ -1,0 +1,17 @@
+target
+nbactions.xml
+.classpath
+.project
+.settings
+.idea
+*.iml
+.DS_Store
+.checkstyle
+.gradle
+out
+build
+.vscode
+bin
+
+# AppMap derived data (recordings land in build/appmap, already ignored)
+.appmap

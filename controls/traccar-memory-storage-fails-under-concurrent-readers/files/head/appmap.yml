@@ -1,0 +1,99 @@
+# AppMap recording for traccar: what is recorded, how deep, and where it lands.
+# The Gradle plugin (build.gradle, -Pappmap) attaches the agent to the test JVM.
+name: traccar
+language: java
+# Same directory the Gradle plugin writes to (its default is build/appmap), so the agent and the
+# plugin agree and the gold-traces engine can find the recordings.
+appmap_dir: build/appmap
+packages:
+  # Entry order matters: a `methods` entry that names and labels a few methods must come before the
+  # plain entry that records the rest of its package, or the plain entry wins and the label is lost.
+
+  # The API security layer. The request filter decides who the caller is from the Authorization
+  # header or the HTTP session; the login service checks credentials and tokens; the permissions
+  # service decides what a user may see and change.
+  - path: org.traccar.api.security
+    methods:
+      - class: SecurityRequestFilter
+        name: filter
+        labels: [security.authentication]
+      - class: LoginService
+        name: login
+        labels: [security.authentication]
+      - class: PermissionsService
+        name: (checkAdmin|checkManager|checkRestriction|checkEdit|checkUser|checkUserUpdate|checkPermission|notAdmin)
+        labels: [security.authorization]
+      - class: PermissionsService
+        name: (getUser|getServer)
+  # Session handling on the API: login creates the HTTP session, logout clears it.
+  - path: org.traccar.api.resource
+    methods:
+      - class: SessionResource
+        name: (add|get)
+        labels: [security.authentication]
+      - class: SessionResource
+        name: remove
+        labels: [security.logout]
+  - path: org.traccar.helper
+    methods:
+      - class: SessionHelper
+        name: userLogin
+        labels: [security.authentication]
+  # The cache manager: the in-memory graph of devices, groups, users and their linked objects
+  # that the position pipeline reads instead of the database.
+  - path: org.traccar.session.cache
+    methods:
+      - class: CacheManager
+        name: (getObject|getDeviceObjects|getPosition|getNotificationUsers|getDeviceNotifications)
+        labels: [cache.read]
+      - class: CacheManager
+        name: (addDevice|removeDevice|updatePosition)
+        labels: [cache.update]
+      - class: CacheManager
+        name: (invalidateObject|invalidatePermission)
+        labels: [cache.invalidate]
+
+  # The application's own code, recorded in full. The storage layer (DatabaseStorage, QueryBuilder)
+  # is part of it: the SQL it issues is captured by the agent's JDBC hooks.
+  - path: org.traccar
+    exclude:
+      # Per-byte and per-field helpers of the protocol decoders. Each runs hundreds of times per
+      # decoded message, is covered by its own unit test, and decides nothing about a device or a
+      # user. Their callers, the decoders, stay in the recording.
+      - helper.BitUtil                # bit tests and shifts, 1000+ calls per decoder test
+      - helper.BcdUtil                # binary-coded decimal reads
+      - helper.BufferUtil             # buffer scanning helpers
+      - helper.Checksum               # checksum arithmetic
+      - helper.DataConverter          # hex and base64 conversion
+      - helper.DateBuilder            # date assembly from decoded fields
+      - helper.DateUtil               # date parsing helpers
+      - helper.Parser                 # regex group reader used field by field by text decoders
+      - helper.PatternBuilder         # regex assembly for the text decoders
+      - helper.PatternUtil            # regex helpers
+      - helper.UnitsConverter         # unit arithmetic
+      - helper.StringUtil             # string helpers
+      - helper.Log                    # the log formatter: runs on every log line once a test has installed
+                                      # the application's logger, so its presence depends on test order
+      - helper.model.AttributeUtil    # per-attribute config lookup, 300+ calls per decoder test
+      - config.ConfigKey              # config key type plumbing, one call per config read
+      # Model plumbing: attribute map writes and cell tower construction, hundreds per message.
+      - model.ExtendedModel           # set/get/has on the attribute map
+      - model.AttributeMap            # the attribute map itself: put/get/containsKey, thousands per decoder test
+      - BaseProtocol.nameFromClass    # protocol name lookup by class scan, hundreds of calls per position forwarded
+      - model.CellTower.from          # cell tower construction from decoded fields
+      - model.Network.addCellTower    # cell tower list append
+      - model.Network.addWifiAccessPoint
+      - model.WifiAccessPoint.from
+      - BaseProtocolDecoder.getTimeZone   # timezone lookup per decoded position
+      - BaseProtocolDecoder.getDeviceModel  # device model lookup per decoded position
+      - session.DeviceSession.set         # the device session's attribute store, one call per field
+      - session.DeviceSession.get
+      # Storage plumbing: the reflection cache and the permission key are read on every object
+      # written to or read from a store, thousands of times in a concurrent workload.
+      - helper.ReflectionCache.getProperties
+      - model.Permission.getKey
+      - session.DeviceSession.contains
+      # Test scaffolding: the buffer builders and assertion helpers of the protocol test base class.
+      # The test method itself stays as the root of the recording.
+      - ProtocolTest
+      - BaseTest
