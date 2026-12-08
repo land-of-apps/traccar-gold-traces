@@ -1,0 +1,36 @@
+{
+ "title": "What goes wrong",
+ "steps": [
+  {
+   "title": "An operator resets a vehicle's odometer to 0",
+   "sub": "PUT /api/devices/:id/accumulators"
+  },
+  {
+   "title": "Traccar stores a new position with the reset values",
+   "sub": "INSERT INTO tc_positions",
+   "tone": "good"
+  },
+  {
+   "title": "The database truncates its server time",
+   "sub": "So it looks older than the position already in the cache"
+  },
+  {
+   "title": "The cache keeps the old position",
+   "sub": "CacheManager#updatePosition returns without updating",
+   "tone": "bad"
+  }
+ ],
+ "looks": {
+  "title": "What the API says",
+  "value": "204 No Content",
+  "sub": "Reset accepted",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Actual outcome",
+  "value": "Odometer keeps the old total",
+  "sub": "Next report continues from 1000 m, not 0",
+  "tone": "bad"
+ },
+ "caption": "From the recorded test testResetReplacesCachedPositionStoredWithTruncatedServerTime on BASE and HEAD of the fix."
+}

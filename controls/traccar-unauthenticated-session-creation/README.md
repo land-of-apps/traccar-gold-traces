@@ -1,6 +1,37 @@
 # traccar: No HTTP session for unauthenticated API requests, expired logins refused
 
-    track          control, known defect, HEAD is the fix; the review found it blind on BASE
+<!-- cover:start -->
+## At a glance
+
+Traccar's API filter created a login session for every request without credentials, and let a session whose login had expired keep using the API. PR 5693 stopped both. The review also noticed an anonymous `GET /api/session` still creates a session (low). **Access control (sessions), web requests.** Control: found blind on BASE; HEAD is the fix.
+
+![What goes wrong](diagrams/issue-flow.svg)
+
+## What the recordings show
+
+Every call, query and exception below is from the AppMap recordings committed in this folder. The boxes quote the source line behind each step. Drawn with the `appmap-diagram` skill from getappmap/skills; the notes behind them are in [`diagrams/`](diagrams/), so they can be drawn again.
+
+**Before the fix** (BASE `f2ea1dd2a0`): after expiry, the filter finds the session and the request is served. 200.
+
+![sequence-base](diagrams/sequence-base.png)
+
+**After the fix** (HEAD `af8a479ddd`, PR 5693): the filter invalidates the expired session and refuses the request. 401.
+
+![sequence-head](diagrams/sequence-head.png)
+
+## Reproduce it
+
+```sh
+./reproduce.sh            # rebuild both commits and compare the committed recordings
+RECORD=1 ./reproduce.sh   # also re-run the tests and re-record
+```
+
+Full requirements and steps: [Reproduce the review](#reproduce-the-review).
+
+---
+<!-- cover:end -->
+
+track          control, known defect, HEAD is the fix; the review found it blind on BASE
     upstream       traccar/traccar
     what it is     GPS tracking server: device protocol decoders, a REST API for users, devices,
                    groups and positions, a permissions model deciding who sees which devices

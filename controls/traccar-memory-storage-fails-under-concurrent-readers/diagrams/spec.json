@@ -1,0 +1,91 @@
+{
+ "summary": "In memory mode, Traccar's store kept devices in a plain HashMap. Listing devices while other threads added them crashed the readers with `ConcurrentModificationException`, and updating an object that wasn't there threw a null pointer. The fix made the store safe for concurrent use. **Resiliency (concurrency), data access.** Control: found blind on BASE; HEAD is the fix.",
+ "flow": {
+  "title": "What goes wrong",
+  "steps": [
+   {
+    "title": "Traccar runs in memory mode",
+    "sub": "Devices kept in a HashMap in MemoryStorage"
+   },
+   {
+    "title": "Devices are being added",
+    "sub": "Writer threads call addObject"
+   },
+   {
+    "title": "Other threads list devices at the same time",
+    "sub": "MemoryStorage#getObjects streams over the map's values"
+   },
+   {
+    "title": "Every reader crashes",
+    "sub": "java.util.ConcurrentModificationException (HashMap.java:1793)",
+    "tone": "bad"
+   }
+  ],
+  "looks": {
+   "title": "Single-threaded tests",
+   "value": "All pass",
+   "sub": "602 tests never run readers and writers together",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Under real load",
+   "value": "Device listing fails",
+   "sub": "API requests error while devices connect",
+   "tone": "bad"
+  },
+  "caption": "From the recorded probe listingDevicesWhileOtherThreadsAddThemDoesNotFail on BASE and HEAD of the fix: four reader threads and writers adding 2,000 devices."
+ },
+ "diagrams": [
+  {
+   "name": "sequence-base",
+   "trace": "files/base/gold_traces/baseline/appmaps/junit/org_traccar_storage_MemoryStorageConcurrencyProbeTest_listingDevicesWhileOtherThreadsAddThemDoesNotFail.appmap.json",
+   "caption": "**Before the fix** (BASE): all four readers' `getObjects` calls raise `ConcurrentModificationException`.",
+   "notes": {
+    "keep": [
+     "getObjects#1",
+     "getObjects#2",
+     "getObjects#3",
+     "getObjects#4"
+    ],
+    "title": "Before the fix (BASE)",
+    "subtitle": "Four reader threads list devices while others add them: every read fails.",
+    "pageTitle": "Traccar concurrency BASE",
+    "notes": [
+     {
+      "end": "getObjects#4",
+      "kind": "error",
+      "lines": [
+       "HashMap modified during iteration \u2192",
+       "ConcurrentModificationException"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "sequence-head",
+   "trace": "files/head/gold_traces/baseline/appmaps/junit/org_traccar_storage_MemoryStorageConcurrencyProbeTest_listingDevicesWhileOtherThreadsAddThemDoesNotFail.appmap.json",
+   "caption": "**After the fix** (HEAD): the same reads return lists and the test passes.",
+   "notes": {
+    "keep": [
+     "getObjects#1",
+     "getObjects#2",
+     "getObjects#3",
+     "getObjects#4"
+    ],
+    "title": "After the fix (HEAD)",
+    "subtitle": "The same concurrent reads return their lists.",
+    "pageTitle": "Traccar concurrency HEAD",
+    "notes": [
+     {
+      "end": "getObjects#4",
+      "kind": "ok",
+      "lines": [
+       "Reads return while writers add devices"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

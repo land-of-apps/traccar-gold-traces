@@ -1,0 +1,82 @@
+{
+ "summary": "When OpenID sign-in required an allowed group and the provider sent no groups claim at all, Traccar crashed with a null pointer instead of refusing the login. The fix (in the same series as issue 5829) refuses it cleanly. **Access control, resiliency, web requests (OpenID callback).** Control: found blind on BASE; HEAD is the fix.",
+ "flow": {
+  "title": "What goes wrong",
+  "steps": [
+   {
+    "title": "Traccar requires an allowed group for OpenID sign-in",
+    "sub": "openid.allowGroup is set"
+   },
+   {
+    "title": "The identity provider sends no groups claim",
+    "sub": "Common for providers that don't emit groups by default"
+   },
+   {
+    "title": "handleCallback reads the missing claim",
+    "sub": "userGroups is null \u2192 NullPointerException",
+    "tone": "bad"
+   }
+  ],
+  "looks": {
+   "title": "Intended",
+   "value": "Login refused",
+   "sub": "Not a member of the allowed group",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "Crash",
+   "sub": "500 from the callback instead of a refusal",
+   "tone": "bad"
+  },
+  "caption": "From the recorded probe aProviderThatSendsNoGroupsClaimIsRefusedWhenAnAllowGroupIsRequired on BASE and HEAD of the fix."
+ },
+ "diagrams": [
+  {
+   "name": "sequence-base",
+   "trace": "files/base/gold_traces/baseline/appmaps/junit/org_traccar_database_OpenIdLoginProbeTest_aProviderThatSendsNoGroupsClaimIsRefusedWhenAnAllowGroupIsRequired.appmap.json",
+   "caption": "**Before the fix** (BASE): `handleCallback` raises `NullPointerException`.",
+   "notes": {
+    "keep": [
+     "aProviderThatSendsNoGroupsClaimIsRefusedWhenAnAllowGroupIsRequired",
+     "handleCallback"
+    ],
+    "title": "Before the fix (BASE)",
+    "subtitle": "No groups claim, allow group required: the callback crashes.",
+    "pageTitle": "Traccar OpenID crash BASE",
+    "notes": [
+     {
+      "end": "handleCallback",
+      "kind": "error",
+      "lines": [
+       "userGroups == null \u2192 NullPointerException"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "sequence-head",
+   "trace": "files/head/gold_traces/baseline/appmaps/junit/org_traccar_database_OpenIdLoginProbeTest_aProviderThatSendsNoGroupsClaimIsRefusedWhenAnAllowGroupIsRequired.appmap.json",
+   "caption": "**After the fix** (HEAD): the login is refused with `GeneralSecurityException`, as intended.",
+   "notes": {
+    "keep": [
+     "aProviderThatSendsNoGroupsClaimIsRefusedWhenAnAllowGroupIsRequired",
+     "handleCallback"
+    ],
+    "title": "After the fix (HEAD)",
+    "subtitle": "The same login is refused cleanly.",
+    "pageTitle": "Traccar OpenID crash HEAD",
+    "notes": [
+     {
+      "end": "handleCallback",
+      "kind": "ok",
+      "lines": [
+       "Refused: GeneralSecurityException (not in the allowed group)"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

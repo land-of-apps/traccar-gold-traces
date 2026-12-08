@@ -1,0 +1,56 @@
+{
+ "title": "Before the fix (BASE)",
+ "subtitle": "No groups claim, allow group required: the callback crashes.",
+ "pageTitle": "Traccar OpenID crash BASE",
+ "notes": [
+  {
+   "end": "handleCallback",
+   "kind": "error",
+   "lines": [
+    "userGroups == null \u2192 NullPointerException"
+   ]
+  }
+ ],
+ "hide": [
+  "getBoolean",
+  "getBoolean#1",
+  "getBoolean#2",
+  "getBoolean#3",
+  "getString",
+  "getString#1",
+  "getString#10",
+  "getString#11",
+  "getString#12",
+  "getString#13",
+  "getString#14",
+  "getString#15",
+  "getString#16",
+  "getString#17",
+  "getString#18",
+  "getString#19",
+  "getString#2",
+  "getString#20",
+  "getString#21",
+  "getString#22",
+  "getString#23",
+  "getString#24",
+  "getString#25",
+  "getString#3",
+  "getString#4",
+  "getString#5",
+  "getString#6",
+  "getString#7",
+  "getString#8",
+  "getString#9",
+  "hasKey",
+  "hasKey#1",
+  "hasKey#2",
+  "hasKey#3",
+  "retrieveWebUrl",
+  "retrieveWebUrl#1",
+  "retrieveWebUrl#2",
+  "setString",
+  "setString#1",
+  "setString#2"
+ ]
+}

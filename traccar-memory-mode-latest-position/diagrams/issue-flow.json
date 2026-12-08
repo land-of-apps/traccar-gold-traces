@@ -1,0 +1,36 @@
+{
+ "title": "What goes wrong",
+ "steps": [
+  {
+   "title": "Traccar runs in memory mode",
+   "sub": "database.memory = true: no database, everything held in memory"
+  },
+  {
+   "title": "PR 5936: keep only each device's latest position",
+   "sub": "Older positions are dropped; each stored position still gets a fresh id",
+   "tone": "good"
+  },
+  {
+   "title": "A client asks for a position by an id the store returned",
+   "sub": "GET /api/positions?id=\u2026"
+  },
+  {
+   "title": "That position is gone",
+   "sub": "PositionResource#getJson: NullPointerException",
+   "tone": "bad"
+  }
+ ],
+ "looks": {
+  "title": "What the device map shows",
+  "value": "Latest positions fine",
+  "sub": "The intended behaviour works",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Actual outcome",
+  "value": "400 for its own ids",
+  "sub": "History short; late reports dropped with a fresh id",
+  "tone": "bad"
+ },
+ "caption": "From the recorded test aPositionIdHandedBackByTheStoreCanStillBeFetched on BASE 9aea33b841 and HEAD f8f043d983 (PR 5936), running the real web server in memory mode."
+}

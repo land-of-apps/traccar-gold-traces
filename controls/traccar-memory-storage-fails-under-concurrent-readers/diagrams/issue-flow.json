@@ -1,0 +1,35 @@
+{
+ "title": "What goes wrong",
+ "steps": [
+  {
+   "title": "Traccar runs in memory mode",
+   "sub": "Devices kept in a HashMap in MemoryStorage"
+  },
+  {
+   "title": "Devices are being added",
+   "sub": "Writer threads call addObject"
+  },
+  {
+   "title": "Other threads list devices at the same time",
+   "sub": "MemoryStorage#getObjects streams over the map's values"
+  },
+  {
+   "title": "Every reader crashes",
+   "sub": "java.util.ConcurrentModificationException (HashMap.java:1793)",
+   "tone": "bad"
+  }
+ ],
+ "looks": {
+  "title": "Single-threaded tests",
+  "value": "All pass",
+  "sub": "602 tests never run readers and writers together",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Under real load",
+  "value": "Device listing fails",
+  "sub": "API requests error while devices connect",
+  "tone": "bad"
+ },
+ "caption": "From the recorded probe listingDevicesWhileOtherThreadsAddThemDoesNotFail on BASE and HEAD of the fix: four reader threads and writers adding 2,000 devices."
+}

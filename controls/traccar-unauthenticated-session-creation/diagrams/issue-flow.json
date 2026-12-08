@@ -1,0 +1,34 @@
+{
+ "title": "What goes wrong",
+ "steps": [
+  {
+   "title": "A user logs in with a token that expires",
+   "sub": "The login is kept in an HTTP session cookie"
+  },
+  {
+   "title": "The token's expiry passes"
+  },
+  {
+   "title": "The browser sends the same session cookie",
+   "sub": "GET /api/devices"
+  },
+  {
+   "title": "The security filter never checks the expiry",
+   "sub": "request.getSession() \u2192 login found \u2192 served",
+   "tone": "bad"
+  }
+ ],
+ "looks": {
+  "title": "Token",
+  "value": "Expired",
+  "sub": "The login should be over",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Actual outcome",
+  "value": "API still answers 200",
+  "sub": "Expired logins keep working; anonymous requests get sessions",
+  "tone": "bad"
+ },
+ "caption": "From the recorded test testExpiredTokenLoginRefused on BASE f2ea1dd2a0 and HEAD af8a479ddd (PR 5693), against Traccar's real web server."
+}

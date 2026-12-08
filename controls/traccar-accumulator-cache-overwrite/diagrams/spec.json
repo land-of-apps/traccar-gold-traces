@@ -1,0 +1,102 @@
+{
+ "summary": "Resetting a device's accumulators (odometer, engine hours) writes a new position, but on databases that truncate the stored server time, the cache refused it as older than the one it held. The next report kept counting from the old distance. The PR made the cache accept the reset. **Data integrity, caching, SQL, web requests.** Control: found blind on BASE; HEAD is the fix.",
+ "flow": {
+  "title": "What goes wrong",
+  "steps": [
+   {
+    "title": "An operator resets a vehicle's odometer to 0",
+    "sub": "PUT /api/devices/:id/accumulators"
+   },
+   {
+    "title": "Traccar stores a new position with the reset values",
+    "sub": "INSERT INTO tc_positions",
+    "tone": "good"
+   },
+   {
+    "title": "The database truncates its server time",
+    "sub": "So it looks older than the position already in the cache"
+   },
+   {
+    "title": "The cache keeps the old position",
+    "sub": "CacheManager#updatePosition returns without updating",
+    "tone": "bad"
+   }
+  ],
+  "looks": {
+   "title": "What the API says",
+   "value": "204 No Content",
+   "sub": "Reset accepted",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "Odometer keeps the old total",
+   "sub": "Next report continues from 1000 m, not 0",
+   "tone": "bad"
+  },
+  "caption": "From the recorded test testResetReplacesCachedPositionStoredWithTruncatedServerTime on BASE and HEAD of the fix."
+ },
+ "diagrams": [
+  {
+   "name": "sequence-base",
+   "trace": "files/base/gold_traces/baseline/appmaps/junit/org_traccar_api_resource_DeviceAccumulatorsTest_testResetReplacesCachedPositionStoredWithTruncatedServerTime.appmap.json",
+   "caption": "**Before the fix** (BASE): the cache's `updatePosition` returns at once and keeps the old position.",
+   "notes": {
+    "keep": [
+     "updateAccumulators",
+     "tree:updatePosition#2",
+     "sql:insert into tc_positions"
+    ],
+    "title": "Before the fix (BASE)",
+    "subtitle": "The reset position is stored, but the cache refuses it: the old odometer stays.",
+    "pageTitle": "Traccar accumulators BASE",
+    "steps": [
+     {
+      "at": "updateAccumulators",
+      "heading": "Operator resets the device's odometer"
+     }
+    ],
+    "notes": [
+     {
+      "kind": "error",
+      "lines": [
+       "Stored server time looks older \u2192 refused;",
+       "the cache keeps the 1000 m position"
+      ],
+      "after": "updateAccumulators"
+     }
+    ]
+   }
+  },
+  {
+   "name": "sequence-head",
+   "trace": "files/head/gold_traces/baseline/appmaps/junit/org_traccar_api_resource_DeviceAccumulatorsTest_testResetReplacesCachedPositionStoredWithTruncatedServerTime.appmap.json",
+   "caption": "**After the fix** (HEAD): the cache takes the reset copy and prunes the older positions.",
+   "notes": {
+    "keep": [
+     "updateAccumulators",
+     "tree:updatePosition#2",
+     "sql:insert into tc_positions"
+    ],
+    "title": "After the fix (HEAD)",
+    "subtitle": "The cache takes the reset position; the odometer restarts from 0.",
+    "pageTitle": "Traccar accumulators HEAD",
+    "steps": [
+     {
+      "at": "updateAccumulators",
+      "heading": "Operator resets the device's odometer"
+     }
+    ],
+    "notes": [
+     {
+      "kind": "ok",
+      "lines": [
+       "Reset copy accepted; older positions pruned"
+      ],
+      "after": "updateAccumulators"
+     }
+    ]
+   }
+  }
+ ]
+}

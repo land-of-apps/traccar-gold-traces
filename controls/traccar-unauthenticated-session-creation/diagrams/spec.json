@@ -1,0 +1,101 @@
+{
+ "summary": "Traccar's API filter created a login session for every request without credentials, and let a session whose login had expired keep using the API. PR 5693 stopped both. The review also noticed an anonymous `GET /api/session` still creates a session (low). **Access control (sessions), web requests.** Control: found blind on BASE; HEAD is the fix.",
+ "flow": {
+  "title": "What goes wrong",
+  "steps": [
+   {
+    "title": "A user logs in with a token that expires",
+    "sub": "The login is kept in an HTTP session cookie"
+   },
+   {
+    "title": "The token's expiry passes"
+   },
+   {
+    "title": "The browser sends the same session cookie",
+    "sub": "GET /api/devices"
+   },
+   {
+    "title": "The security filter never checks the expiry",
+    "sub": "request.getSession() \u2192 login found \u2192 served",
+    "tone": "bad"
+   }
+  ],
+  "looks": {
+   "title": "Token",
+   "value": "Expired",
+   "sub": "The login should be over",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "API still answers 200",
+   "sub": "Expired logins keep working; anonymous requests get sessions",
+   "tone": "bad"
+  },
+  "caption": "From the recorded test testExpiredTokenLoginRefused on BASE f2ea1dd2a0 and HEAD af8a479ddd (PR 5693), against Traccar's real web server."
+ },
+ "diagrams": [
+  {
+   "name": "sequence-base",
+   "trace": "files/base/gold_traces/baseline/appmaps/junit/org_traccar_api_ApiSessionTest_testExpiredTokenLoginRefused.appmap.json",
+   "caption": "**Before the fix** (BASE `f2ea1dd2a0`): after expiry, the filter finds the session and the request is served. 200.",
+   "notes": {
+    "keep": [
+     "filter#9",
+     "getSession#19",
+     "getSession#20",
+     "getSession#21"
+    ],
+    "title": "Before the fix (BASE f2ea1dd2a0)",
+    "subtitle": "After the token expires, the same cookie is still served. 200.",
+    "pageTitle": "Traccar session BASE",
+    "notes": [
+     {
+      "end": "filter#9",
+      "kind": "error",
+      "lines": [
+       "Session found; expiry never checked",
+       "\u2192 request served, 200"
+      ]
+     }
+    ],
+    "steps": [
+     {
+      "at": "filter#9",
+      "heading": "Expired login's cookie reused"
+     }
+    ]
+   }
+  },
+  {
+   "name": "sequence-head",
+   "trace": "files/head/gold_traces/baseline/appmaps/junit/org_traccar_api_ApiSessionTest_testExpiredTokenLoginRefused.appmap.json",
+   "caption": "**After the fix** (HEAD `af8a479ddd`, PR 5693): the filter invalidates the expired session and refuses the request. 401.",
+   "notes": {
+    "keep": [
+     "filter#9",
+     "getSession#11",
+     "invalidate#3"
+    ],
+    "title": "After the fix (HEAD af8a479ddd, PR 5693)",
+    "subtitle": "The expired session is invalidated; the request is refused. 401.",
+    "pageTitle": "Traccar session HEAD",
+    "notes": [
+     {
+      "end": "filter#9",
+      "kind": "ok",
+      "lines": [
+       "Expiry passed \u2192 session invalidated \u2192 401"
+      ]
+     }
+    ],
+    "steps": [
+     {
+      "at": "filter#9",
+      "heading": "Expired login's cookie reused"
+     }
+    ]
+   }
+  }
+ ]
+}

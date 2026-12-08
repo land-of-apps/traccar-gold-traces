@@ -1,0 +1,108 @@
+{
+ "summary": "Traccar can run without a database (memory mode). PR 5936 made that mode keep only each device's latest position, which is its intent, but three API behaviours still offered there break: position history comes back short, fetching a position by an id the server itself issued fails with a null pointer (400), and a late report is silently dropped. **Resiliency, web requests, data loss.** Novel, medium. Database mode is unaffected.",
+ "flow": {
+  "title": "What goes wrong",
+  "steps": [
+   {
+    "title": "Traccar runs in memory mode",
+    "sub": "database.memory = true: no database, everything held in memory"
+   },
+   {
+    "title": "PR 5936: keep only each device's latest position",
+    "sub": "Older positions are dropped; each stored position still gets a fresh id",
+    "tone": "good"
+   },
+   {
+    "title": "A client asks for a position by an id the store returned",
+    "sub": "GET /api/positions?id=\u2026"
+   },
+   {
+    "title": "That position is gone",
+    "sub": "PositionResource#getJson: NullPointerException",
+    "tone": "bad"
+   }
+  ],
+  "looks": {
+   "title": "What the device map shows",
+   "value": "Latest positions fine",
+   "sub": "The intended behaviour works",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "400 for its own ids",
+   "sub": "History short; late reports dropped with a fresh id",
+   "tone": "bad"
+  },
+  "caption": "From the recorded test aPositionIdHandedBackByTheStoreCanStillBeFetched on BASE 9aea33b841 and HEAD f8f043d983 (PR 5936), running the real web server in memory mode."
+ },
+ "diagrams": [
+  {
+   "name": "sequence-base",
+   "trace": "files/base/gold_traces/baseline/appmaps/junit/org_traccar_api_resource_MemoryModePositionHistoryTest_aPositionIdHandedBackByTheStoreCanStillBeFetched.appmap.json",
+   "caption": "**Before** (BASE `9aea33b841`): the position is found by its id and returned. 200.",
+   "notes": {
+    "keep": [
+     "getJson",
+     "getObject#6",
+     "getObjectsStream#6",
+     "getObject#7",
+     "getObjectsStream#7"
+    ],
+    "hide": [],
+    "title": "Before PR 5936 (BASE 9aea33b841)",
+    "subtitle": "The position is fetched by the id the store issued. 200.",
+    "pageTitle": "Traccar memory BASE",
+    "steps": [
+     {
+      "at": "getJson",
+      "heading": "Fetch by issued id"
+     }
+    ],
+    "notes": [
+     {
+      "end": "getJson",
+      "kind": "ok",
+      "lines": [
+       "Position found \u2192 200"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "sequence-head",
+   "trace": "files/head/gold_traces/baseline/appmaps/junit/org_traccar_api_resource_MemoryModePositionHistoryTest_aPositionIdHandedBackByTheStoreCanStillBeFetched.appmap.json",
+   "caption": "**After** (HEAD `f8f043d983`, PR 5936): the store dropped that position; `getJson` hits a null and the API answers 400.",
+   "notes": {
+    "keep": [
+     "getJson",
+     "getObject#6",
+     "getObjectsStream#6",
+     "getObject#7",
+     "getObjectsStream#7"
+    ],
+    "hide": [],
+    "title": "After PR 5936 (HEAD f8f043d983)",
+    "subtitle": "The store kept only the latest position: the issued id now fails with a NullPointerException. 400.",
+    "pageTitle": "Traccar memory HEAD",
+    "steps": [
+     {
+      "at": "getJson",
+      "heading": "Fetch by issued id"
+     }
+    ],
+    "notes": [
+     {
+      "end": "getJson",
+      "kind": "error",
+      "lines": [
+       "Lookup returns null \u2192 NullPointerException",
+       "\u2192 400 for an id the server issued"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

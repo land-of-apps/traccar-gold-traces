@@ -1,6 +1,37 @@
 # traccar: Accumulator reset stored with the current server time so the cache takes it
 
-    track          control, known defect, HEAD is the fix; the review found it blind on BASE
+<!-- cover:start -->
+## At a glance
+
+Resetting a device's accumulators (odometer, engine hours) writes a new position, but on databases that truncate the stored server time, the cache refused it as older than the one it held. The next report kept counting from the old distance. The PR made the cache accept the reset. **Data integrity, caching, SQL, web requests.** Control: found blind on BASE; HEAD is the fix.
+
+![What goes wrong](diagrams/issue-flow.svg)
+
+## What the recordings show
+
+Every call, query and exception below is from the AppMap recordings committed in this folder. The boxes quote the source line behind each step. Drawn with the `appmap-diagram` skill from getappmap/skills; the notes behind them are in [`diagrams/`](diagrams/), so they can be drawn again.
+
+**Before the fix** (BASE): the cache's `updatePosition` returns at once and keeps the old position.
+
+![sequence-base](diagrams/sequence-base.png)
+
+**After the fix** (HEAD): the cache takes the reset copy and prunes the older positions.
+
+![sequence-head](diagrams/sequence-head.png)
+
+## Reproduce it
+
+```sh
+./reproduce.sh            # rebuild both commits and compare the committed recordings
+RECORD=1 ./reproduce.sh   # also re-run the tests and re-record
+```
+
+Full requirements and steps: [Reproduce the review](#reproduce-the-review).
+
+---
+<!-- cover:end -->
+
+track          control, known defect, HEAD is the fix; the review found it blind on BASE
     upstream       traccar/traccar
     what it is     GPS tracking server: device protocol decoders, a REST API for users, devices,
                    groups and positions, a permissions model deciding who sees which devices

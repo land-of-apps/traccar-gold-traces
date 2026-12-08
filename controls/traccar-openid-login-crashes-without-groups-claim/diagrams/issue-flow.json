@@ -1,0 +1,31 @@
+{
+ "title": "What goes wrong",
+ "steps": [
+  {
+   "title": "Traccar requires an allowed group for OpenID sign-in",
+   "sub": "openid.allowGroup is set"
+  },
+  {
+   "title": "The identity provider sends no groups claim",
+   "sub": "Common for providers that don't emit groups by default"
+  },
+  {
+   "title": "handleCallback reads the missing claim",
+   "sub": "userGroups is null \u2192 NullPointerException",
+   "tone": "bad"
+  }
+ ],
+ "looks": {
+  "title": "Intended",
+  "value": "Login refused",
+  "sub": "Not a member of the allowed group",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Actual outcome",
+  "value": "Crash",
+  "sub": "500 from the callback instead of a refusal",
+  "tone": "bad"
+ },
+ "caption": "From the recorded probe aProviderThatSendsNoGroupsClaimIsRefusedWhenAnAllowGroupIsRequired on BASE and HEAD of the fix."
+}

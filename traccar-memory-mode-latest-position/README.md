@@ -1,6 +1,37 @@
 # traccar: in memory mode, only the latest position of each device is kept
 
-    track          novel, latent on BASE and unchanged by HEAD (history endpoints fail in memory mode); blind review of a feature PR
+<!-- cover:start -->
+## At a glance
+
+Traccar can run without a database (memory mode). PR 5936 made that mode keep only each device's latest position, which is its intent, but three API behaviours still offered there break: position history comes back short, fetching a position by an id the server itself issued fails with a null pointer (400), and a late report is silently dropped. **Resiliency, web requests, data loss.** Novel, medium. Database mode is unaffected.
+
+![What goes wrong](diagrams/issue-flow.svg)
+
+## What the recordings show
+
+Every call, query and exception below is from the AppMap recordings committed in this folder. The boxes quote the source line behind each step. Drawn with the `appmap-diagram` skill from getappmap/skills; the notes behind them are in [`diagrams/`](diagrams/), so they can be drawn again.
+
+**Before** (BASE `9aea33b841`): the position is found by its id and returned. 200.
+
+![sequence-base](diagrams/sequence-base.png)
+
+**After** (HEAD `f8f043d983`, PR 5936): the store dropped that position; `getJson` hits a null and the API answers 400.
+
+![sequence-head](diagrams/sequence-head.png)
+
+## Reproduce it
+
+```sh
+./reproduce.sh            # rebuild both commits and compare the committed recordings
+RECORD=1 ./reproduce.sh   # also re-run the tests and re-record
+```
+
+Full requirements and steps: [Reproduce the review](#reproduce-the-review).
+
+---
+<!-- cover:end -->
+
+track          novel, latent on BASE and unchanged by HEAD (history endpoints fail in memory mode); blind review of a feature PR
     upstream       traccar/traccar
     what it is     GPS tracking server: device protocol decoders, a REST API for users, devices,
                    groups and positions, a permissions model deciding who sees which devices
