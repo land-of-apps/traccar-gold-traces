@@ -26,7 +26,7 @@ Every call, query and exception below is from the AppMap recordings committed in
 RECORD=1 ./reproduce.sh   # also re-run the tests and re-record
 ```
 
-Full requirements and steps: [Reproduce it](#reproduce-it).
+Full requirements and steps: [Reproduce the review](#reproduce-the-review).
 
 ---
 <!-- cover:end -->
