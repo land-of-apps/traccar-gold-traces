@@ -88,11 +88,11 @@ line[class^="s-"],path[class^="s-"]{stroke-width:1.5}
 </style>
 </head>
 <body>
-<main style="max-width:1065px">
+<main style="max-width:1377px">
   <h1>After PR 5936 (HEAD f8f043d983)</h1>
   <p class="sub">The store kept only the latest position: the issued id now fails with a NullPointerException. 400.</p>
   <div class="card diagram">
-<svg viewBox="0 0 1005 446" role="img" aria-label="After PR 5936 (HEAD f8f043d983)">
+<svg viewBox="0 0 1317 454" role="img" aria-label="After PR 5936 (HEAD f8f043d983)">
 <defs>
 <marker id="m-call" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-call"/></marker>
 <marker id="m-sql" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-sql"/></marker>
@@ -106,44 +106,51 @@ line[class^="s-"],path[class^="s-"]{stroke-width:1.5}
 <rect x="10" y="10" width="140" height="40" rx="7" class="head"/>
 <text x="80" y="28" class="t-head">test</text>
 <text x="80" y="43" class="t-headsub ">the recorded test</text>
-<line x1="80" y1="50" x2="80" y2="416" class="lifeline"/>
+<line x1="80" y1="50" x2="80" y2="424" class="lifeline"/>
 <rect x="200" y="10" width="140" height="40" rx="7" class="head"/>
 <text x="270" y="35" class="t-head" textLength="128" lengthAdjust="spacingAndGlyphs">HTTP server requests</text>
-<line x1="270" y1="50" x2="270" y2="416" class="lifeline"/>
+<line x1="270" y1="50" x2="270" y2="424" class="lifeline"/>
 <rect x="407" y="10" width="140" height="40" rx="7" class="head"/>
-<text x="477" y="35" class="t-head">resource</text>
-<line x1="477" y1="50" x2="477" y2="416" class="lifeline"/>
+<text x="477" y="28" class="t-head">resource</text>
+<text x="477" y="43" class="t-headsub ">PositionResource</text>
+<line x1="477" y1="50" x2="477" y2="424" class="lifeline"/>
 <rect x="597" y="10" width="140" height="40" rx="7" class="head"/>
-<text x="667" y="35" class="t-head">storage</text>
-<line x1="667" y1="50" x2="667" y2="416" class="lifeline"/>
-<rect x="802" y="10" width="140" height="40" rx="7" class="head"/>
-<text x="872" y="35" class="t-head">web</text>
-<line x1="872" y1="50" x2="872" y2="416" class="lifeline"/>
-<rect x="667" y="274" width="12" height="14" class="act act-call"/>
-<rect x="661" y="244" width="12" height="42" class="act act-call"/>
-<rect x="471" y="210" width="12" height="166" class="act act-err"/>
-<rect x="264" y="150" width="12" height="232" class="act act-call"/>
-<rect x="872" y="116" width="12" height="272" class="act act-call"/>
-<rect x="866" y="86" width="12" height="308" class="act act-call"/>
-<text x="476" y="78" text-anchor="middle" class="t-label mono c-call">doFilter()</text>
-<line x1="86" y1="86" x2="865" y2="86" class="s-call" marker-end="url(#m-call)"/>
-<path d="M878,106 h40 v18 h-34" fill="none" class="s-call" marker-end="url(#m-call)"/>
-<text x="926" y="119" class="t-label mono">doFilter()</text>
-<text x="571" y="142" text-anchor="middle" class="t-label mono c-call">GET /api/positions</text>
-<line x1="872" y1="150" x2="277" y2="150" class="s-call" marker-end="url(#m-call)"/>
-<text x="10" y="176" class="t-step">Fetch by issued id</text>
-<text x="373.5" y="202" text-anchor="middle" class="t-label mono c-call">getJson()</text>
-<line x1="276" y1="210" x2="470" y2="210" class="s-call" marker-end="url(#m-call)"/>
-<text x="572" y="236" text-anchor="middle" class="t-label mono c-call">getObject()</text>
-<line x1="483" y1="244" x2="660" y2="244" class="s-call" marker-end="url(#m-call)"/>
-<path d="M673,264 h40 v18 h-34" fill="none" class="s-call" marker-end="url(#m-call)"/>
-<text x="721" y="277" class="t-label mono">getObjectsStream()</text>
-<rect x="493" y="298" width="288.59999999999997" height="44" rx="7" class="note note-error"/>
-<text x="505" y="316" class="t-note c-error">Lookup returns null → NullPointerException</text>
-<text x="505" y="332" class="t-note c-error">→ 400 for an id the server issued</text>
-<text x="373.5" y="368" text-anchor="middle" class="t-label c-err bold">raises NullPointerException</text>
-<line x1="471" y1="376" x2="277" y2="376" class="s-err" marker-end="url(#m-err)"/>
-<text x="502.5" y="438" text-anchor="middle" class="t-muted t-small">Calls, SQL and exceptions are from the recording.</text>
+<text x="667" y="35" class="t-head">MemoryStorage</text>
+<line x1="667" y1="50" x2="667" y2="424" class="lifeline"/>
+<rect x="787" y="10" width="140" height="40" rx="7" class="head"/>
+<text x="857" y="35" class="t-head" textLength="128" lengthAdjust="spacingAndGlyphs">OverrideTextFilter</text>
+<line x1="857" y1="50" x2="857" y2="424" class="lifeline"/>
+<rect x="977" y="10" width="140" height="40" rx="7" class="head"/>
+<text x="1047" y="35" class="t-head" textLength="128" lengthAdjust="spacingAndGlyphs">OverrideFileFilter</text>
+<line x1="1047" y1="50" x2="1047" y2="424" class="lifeline"/>
+<rect x="1167" y="10" width="140" height="40" rx="7" class="head"/>
+<text x="1237" y="35" class="t-head">Storage</text>
+<line x1="1237" y1="50" x2="1237" y2="424" class="lifeline"/>
+<rect x="661" y="282" width="12" height="14" class="act act-call"/>
+<rect x="1231" y="248" width="12" height="46" class="act act-call"/>
+<rect x="471" y="214" width="12" height="170" class="act act-err"/>
+<rect x="264" y="154" width="12" height="236" class="act act-call"/>
+<rect x="1041" y="120" width="12" height="276" class="act act-call"/>
+<rect x="851" y="86" width="12" height="316" class="act act-call"/>
+<text x="468.5" y="78" text-anchor="middle" class="t-label mono c-call">doFilter()</text>
+<line x1="86" y1="86" x2="850" y2="86" class="s-call" marker-end="url(#m-call)"/>
+<text x="952" y="112" text-anchor="middle" class="t-label mono c-call">doFilter()</text>
+<line x1="863" y1="120" x2="1040" y2="120" class="s-call" marker-end="url(#m-call)"/>
+<text x="658.5" y="146" text-anchor="middle" class="t-label mono c-call">GET /api/positions</text>
+<line x1="1047" y1="154" x2="277" y2="154" class="s-call" marker-end="url(#m-call)"/>
+<text x="10" y="180" class="t-step">Fetch by issued id</text>
+<text x="373.5" y="206" text-anchor="middle" class="t-label mono c-call">getJson()</text>
+<line x1="276" y1="214" x2="470" y2="214" class="s-call" marker-end="url(#m-call)"/>
+<text x="857" y="240" text-anchor="middle" class="t-label mono c-call">getObject()</text>
+<line x1="483" y1="248" x2="1230" y2="248" class="s-call" marker-end="url(#m-call)"/>
+<text x="952" y="274" text-anchor="middle" class="t-label mono c-call">getObjectsStream()</text>
+<line x1="1237" y1="282" x2="674" y2="282" class="s-call" marker-end="url(#m-call)"/>
+<rect x="493" y="306" width="288.59999999999997" height="44" rx="7" class="note note-error"/>
+<text x="505" y="324" class="t-note c-error">Lookup returns null → NullPointerException</text>
+<text x="505" y="340" class="t-note c-error">→ 400 for an id the server issued</text>
+<text x="373.5" y="376" text-anchor="middle" class="t-label c-err bold">raises NullPointerException</text>
+<line x1="471" y1="384" x2="277" y2="384" class="s-err" marker-end="url(#m-err)"/>
+<text x="658.5" y="446" text-anchor="middle" class="t-muted t-small">Calls, SQL and exceptions are from the recording.</text>
 </svg>
   <div class="legend"><span class="lg lg-call">function call (recorded)</span><span class="lg lg-err">exception (recorded)</span></div>
   </div>

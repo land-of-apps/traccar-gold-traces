@@ -262,5 +262,19 @@
   "verifyToken#1",
   "writeTo",
   "writeTo#1"
+ ],
+ "laneLabels": {
+  "package:org/eclipse/jetty/session": {
+   "sub": "ManagedSession"
+  },
+  "package:org/traccar/api/security": {
+   "sub": "SecurityRequestFilter"
+  },
+  "package:org/eclipse/jetty/ee10/servlet": {
+   "sub": "ServletApiRequest"
+  }
+ },
+ "expand": [
+  "package:org/traccar/web"
  ]
 }

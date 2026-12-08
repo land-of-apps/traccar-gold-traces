@@ -246,5 +246,17 @@
   "updateObject#2",
   "updatePosition#1",
   "updatePosition#3"
+ ],
+ "laneLabels": {
+  "package:org/traccar/api/resource": {
+   "sub": "DeviceAccumulatorsTest, DeviceResource"
+  },
+  "package:org/traccar/session/cache": {
+   "sub": "CacheManager"
+  }
+ },
+ "expand": [
+  "package:org/traccar/storage",
+  "package:org/traccar/web"
  ]
 }

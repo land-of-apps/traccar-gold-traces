@@ -88,11 +88,11 @@ line[class^="s-"],path[class^="s-"]{stroke-width:1.5}
 </style>
 </head>
 <body>
-<main style="max-width:1238px">
+<main style="max-width:1550px">
   <h1>Before PR 5936 (BASE 9aea33b841)</h1>
   <p class="sub">The position is fetched by the id the store issued. 200.</p>
   <div class="card diagram">
-<svg viewBox="0 0 1178 554" role="img" aria-label="Before PR 5936 (BASE 9aea33b841)">
+<svg viewBox="0 0 1490 566" role="img" aria-label="Before PR 5936 (BASE 9aea33b841)">
 <defs>
 <marker id="m-call" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-call"/></marker>
 <marker id="m-sql" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-sql"/></marker>
@@ -106,56 +106,64 @@ line[class^="s-"],path[class^="s-"]{stroke-width:1.5}
 <rect x="10" y="10" width="140" height="40" rx="7" class="head"/>
 <text x="80" y="28" class="t-head">test</text>
 <text x="80" y="43" class="t-headsub ">the recorded test</text>
-<line x1="80" y1="50" x2="80" y2="524" class="lifeline"/>
+<line x1="80" y1="50" x2="80" y2="536" class="lifeline"/>
 <rect x="200" y="10" width="140" height="40" rx="7" class="head"/>
 <text x="270" y="35" class="t-head" textLength="128" lengthAdjust="spacingAndGlyphs">HTTP server requests</text>
-<line x1="270" y1="50" x2="270" y2="524" class="lifeline"/>
+<line x1="270" y1="50" x2="270" y2="536" class="lifeline"/>
 <rect x="390" y="10" width="140" height="40" rx="7" class="head"/>
-<text x="460" y="35" class="t-head">resource</text>
-<line x1="460" y1="50" x2="460" y2="524" class="lifeline"/>
+<text x="460" y="28" class="t-head">resource</text>
+<text x="460" y="43" class="t-headsub ">PositionResource</text>
+<line x1="460" y1="50" x2="460" y2="536" class="lifeline"/>
 <rect x="580" y="10" width="140" height="40" rx="7" class="head"/>
-<text x="650" y="35" class="t-head">security</text>
-<line x1="650" y1="50" x2="650" y2="524" class="lifeline"/>
+<text x="650" y="28" class="t-head">security</text>
+<text x="650" y="43" class="t-headsub ">PermissionsService</text>
+<line x1="650" y1="50" x2="650" y2="536" class="lifeline"/>
 <rect x="770" y="10" width="140" height="40" rx="7" class="head"/>
-<text x="840" y="35" class="t-head">storage</text>
-<line x1="840" y1="50" x2="840" y2="524" class="lifeline"/>
-<rect x="975" y="10" width="140" height="40" rx="7" class="head"/>
-<text x="1045" y="35" class="t-head">web</text>
-<line x1="1045" y1="50" x2="1045" y2="524" class="lifeline"/>
-<rect x="840" y="274" width="12" height="14" class="act act-call"/>
-<rect x="834" y="244" width="12" height="42" class="act act-call"/>
-<rect x="840" y="414" width="12" height="14" class="act act-call"/>
-<rect x="834" y="384" width="12" height="42" class="act act-call"/>
-<rect x="650" y="350" width="12" height="82" class="act act-call"/>
-<rect x="644" y="320" width="12" height="118" class="act act-call"/>
-<rect x="454" y="210" width="12" height="274" class="act act-call"/>
-<rect x="264" y="150" width="12" height="340" class="act act-call"/>
-<rect x="1045" y="116" width="12" height="380" class="act act-call"/>
-<rect x="1039" y="86" width="12" height="416" class="act act-call"/>
-<text x="562.5" y="78" text-anchor="middle" class="t-label mono c-call">doFilter()</text>
-<line x1="86" y1="86" x2="1038" y2="86" class="s-call" marker-end="url(#m-call)"/>
-<path d="M1051,106 h40 v18 h-34" fill="none" class="s-call" marker-end="url(#m-call)"/>
-<text x="1099" y="119" class="t-label mono">doFilter()</text>
-<text x="657.5" y="142" text-anchor="middle" class="t-label mono c-call">GET /api/positions</text>
-<line x1="1045" y1="150" x2="277" y2="150" class="s-call" marker-end="url(#m-call)"/>
-<text x="10" y="176" class="t-step">Fetch by issued id</text>
-<text x="365" y="202" text-anchor="middle" class="t-label mono c-call">getJson()</text>
-<line x1="276" y1="210" x2="453" y2="210" class="s-call" marker-end="url(#m-call)"/>
-<text x="650" y="236" text-anchor="middle" class="t-label mono c-call">getObject()</text>
-<line x1="466" y1="244" x2="833" y2="244" class="s-call" marker-end="url(#m-call)"/>
-<path d="M846,264 h40 v18 h-34" fill="none" class="s-call" marker-end="url(#m-call)"/>
-<text x="894" y="277" class="t-label mono">getObjectsStream()</text>
-<text x="555" y="312" text-anchor="middle" class="t-label mono c-call">checkPermission()</text>
-<line x1="466" y1="320" x2="643" y2="320" class="s-call" marker-end="url(#m-call)"/>
-<path d="M656,340 h40 v18 h-34" fill="none" class="s-call" marker-end="url(#m-call)"/>
-<text x="704" y="353" class="t-label mono">getUser()</text>
-<text x="745" y="376" text-anchor="middle" class="t-label mono c-call">getObject()</text>
-<line x1="656" y1="384" x2="833" y2="384" class="s-call" marker-end="url(#m-call)"/>
-<path d="M846,404 h40 v18 h-34" fill="none" class="s-call" marker-end="url(#m-call)"/>
-<text x="894" y="417" class="t-label mono">getObjectsStream()</text>
-<rect x="476" y="450" width="150" height="28" rx="7" class="note note-ok"/>
-<text x="488" y="468" class="t-note c-ok">Position found → 200</text>
-<text x="589" y="546" text-anchor="middle" class="t-muted t-small">Calls, SQL and exceptions are from the recording.</text>
+<text x="840" y="35" class="t-head">MemoryStorage</text>
+<line x1="840" y1="50" x2="840" y2="536" class="lifeline"/>
+<rect x="960" y="10" width="140" height="40" rx="7" class="head"/>
+<text x="1030" y="35" class="t-head" textLength="128" lengthAdjust="spacingAndGlyphs">OverrideTextFilter</text>
+<line x1="1030" y1="50" x2="1030" y2="536" class="lifeline"/>
+<rect x="1150" y="10" width="140" height="40" rx="7" class="head"/>
+<text x="1220" y="35" class="t-head" textLength="128" lengthAdjust="spacingAndGlyphs">OverrideFileFilter</text>
+<line x1="1220" y1="50" x2="1220" y2="536" class="lifeline"/>
+<rect x="1340" y="10" width="140" height="40" rx="7" class="head"/>
+<text x="1410" y="35" class="t-head">Storage</text>
+<line x1="1410" y1="50" x2="1410" y2="536" class="lifeline"/>
+<rect x="834" y="282" width="12" height="14" class="act act-call"/>
+<rect x="1404" y="248" width="12" height="46" class="act act-call"/>
+<rect x="834" y="426" width="12" height="14" class="act act-call"/>
+<rect x="1404" y="392" width="12" height="46" class="act act-call"/>
+<rect x="650" y="358" width="12" height="86" class="act act-call"/>
+<rect x="644" y="328" width="12" height="122" class="act act-call"/>
+<rect x="454" y="214" width="12" height="282" class="act act-call"/>
+<rect x="264" y="154" width="12" height="348" class="act act-call"/>
+<rect x="1214" y="120" width="12" height="388" class="act act-call"/>
+<rect x="1024" y="86" width="12" height="428" class="act act-call"/>
+<text x="555" y="78" text-anchor="middle" class="t-label mono c-call">doFilter()</text>
+<line x1="86" y1="86" x2="1023" y2="86" class="s-call" marker-end="url(#m-call)"/>
+<text x="1125" y="112" text-anchor="middle" class="t-label mono c-call">doFilter()</text>
+<line x1="1036" y1="120" x2="1213" y2="120" class="s-call" marker-end="url(#m-call)"/>
+<text x="745" y="146" text-anchor="middle" class="t-label mono c-call">GET /api/positions</text>
+<line x1="1220" y1="154" x2="277" y2="154" class="s-call" marker-end="url(#m-call)"/>
+<text x="10" y="180" class="t-step">Fetch by issued id</text>
+<text x="365" y="206" text-anchor="middle" class="t-label mono c-call">getJson()</text>
+<line x1="276" y1="214" x2="453" y2="214" class="s-call" marker-end="url(#m-call)"/>
+<text x="935" y="240" text-anchor="middle" class="t-label mono c-call">getObject()</text>
+<line x1="466" y1="248" x2="1403" y2="248" class="s-call" marker-end="url(#m-call)"/>
+<text x="1125" y="274" text-anchor="middle" class="t-label mono c-call">getObjectsStream()</text>
+<line x1="1410" y1="282" x2="847" y2="282" class="s-call" marker-end="url(#m-call)"/>
+<text x="555" y="320" text-anchor="middle" class="t-label mono c-call">checkPermission()</text>
+<line x1="466" y1="328" x2="643" y2="328" class="s-call" marker-end="url(#m-call)"/>
+<path d="M656,348 h40 v18 h-34" fill="none" class="s-call" marker-end="url(#m-call)"/>
+<text x="704" y="361" class="t-label mono">getUser()</text>
+<text x="1030" y="384" text-anchor="middle" class="t-label mono c-call">getObject()</text>
+<line x1="656" y1="392" x2="1403" y2="392" class="s-call" marker-end="url(#m-call)"/>
+<text x="1125" y="418" text-anchor="middle" class="t-label mono c-call">getObjectsStream()</text>
+<line x1="1410" y1="426" x2="847" y2="426" class="s-call" marker-end="url(#m-call)"/>
+<rect x="476" y="462" width="150" height="28" rx="7" class="note note-ok"/>
+<text x="488" y="480" class="t-note c-ok">Position found → 200</text>
+<text x="745" y="558" text-anchor="middle" class="t-muted t-small">Calls, SQL and exceptions are from the recording.</text>
 </svg>
   <div class="legend"><span class="lg lg-call">function call (recorded)</span></div>
   </div>

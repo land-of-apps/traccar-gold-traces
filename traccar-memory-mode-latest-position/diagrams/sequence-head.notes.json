@@ -112,5 +112,14 @@
     "\u2192 400 for an id the server issued"
    ]
   }
+ ],
+ "laneLabels": {
+  "package:org/traccar/api/resource": {
+   "sub": "PositionResource"
+  }
+ },
+ "expand": [
+  "package:org/traccar/storage",
+  "package:org/traccar/web"
  ]
 }

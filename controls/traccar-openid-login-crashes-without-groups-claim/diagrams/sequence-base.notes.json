@@ -52,5 +52,11 @@
   "setString",
   "setString#1",
   "setString#2"
- ]
+ ],
+ "laneLabels": {
+  "package:org/traccar/database": {
+   "sub": "OpenIdLoginProbeTest, OpenIdProvider"
+  }
+ },
+ "expand": []
 }

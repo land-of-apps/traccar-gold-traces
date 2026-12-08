@@ -4026,5 +4026,11 @@
   "getObjectsStream#4",
   "listingDevicesWhileOtherThreadsAddThemDoesNotFail",
   "listingDevicesWhileOtherThreadsAddThemDoesNotFail#1"
- ]
+ ],
+ "laneLabels": {
+  "package:org/traccar/storage": {
+   "sub": "MemoryStorage"
+  }
+ },
+ "expand": []
 }

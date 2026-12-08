@@ -88,11 +88,11 @@ line[class^="s-"],path[class^="s-"]{stroke-width:1.5}
 </style>
 </head>
 <body>
-<main style="max-width:1170px">
+<main style="max-width:1360px">
   <h1>After the fix (HEAD af8a479ddd, PR 5693)</h1>
   <p class="sub">The expired session is invalidated; the request is refused. 401.</p>
   <div class="card diagram">
-<svg viewBox="0 0 1110 434" role="img" aria-label="After the fix (HEAD af8a479ddd, PR 5693)">
+<svg viewBox="0 0 1300 438" role="img" aria-label="After the fix (HEAD af8a479ddd, PR 5693)">
 <defs>
 <marker id="m-call" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-call"/></marker>
 <marker id="m-sql" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-sql"/></marker>
@@ -106,46 +106,52 @@ line[class^="s-"],path[class^="s-"]{stroke-width:1.5}
 <rect x="10" y="10" width="140" height="40" rx="7" class="head"/>
 <text x="80" y="28" class="t-head">test</text>
 <text x="80" y="43" class="t-headsub ">the recorded test</text>
-<line x1="80" y1="50" x2="80" y2="404" class="lifeline"/>
+<line x1="80" y1="50" x2="80" y2="408" class="lifeline"/>
 <rect x="200" y="10" width="140" height="40" rx="7" class="head"/>
 <text x="270" y="35" class="t-head" textLength="128" lengthAdjust="spacingAndGlyphs">HTTP server requests</text>
-<line x1="270" y1="50" x2="270" y2="404" class="lifeline"/>
+<line x1="270" y1="50" x2="270" y2="408" class="lifeline"/>
 <rect x="390" y="10" width="140" height="40" rx="7" class="head"/>
-<text x="460" y="35" class="t-head">web</text>
-<line x1="460" y1="50" x2="460" y2="404" class="lifeline"/>
+<text x="460" y="35" class="t-head" textLength="128" lengthAdjust="spacingAndGlyphs">OverrideTextFilter</text>
+<line x1="460" y1="50" x2="460" y2="408" class="lifeline"/>
 <rect x="580" y="10" width="140" height="40" rx="7" class="head"/>
-<text x="650" y="35" class="t-head">security</text>
-<line x1="650" y1="50" x2="650" y2="404" class="lifeline"/>
+<text x="650" y="35" class="t-head" textLength="128" lengthAdjust="spacingAndGlyphs">OverrideFileFilter</text>
+<line x1="650" y1="50" x2="650" y2="408" class="lifeline"/>
 <rect x="770" y="10" width="140" height="40" rx="7" class="head"/>
-<text x="840" y="35" class="t-head">servlet</text>
-<line x1="840" y1="50" x2="840" y2="404" class="lifeline"/>
+<text x="840" y="28" class="t-head">security</text>
+<text x="840" y="43" class="t-headsub ">SecurityRequestFilter</text>
+<line x1="840" y1="50" x2="840" y2="408" class="lifeline"/>
 <rect x="960" y="10" width="140" height="40" rx="7" class="head"/>
-<text x="1030" y="35" class="t-head">session</text>
-<line x1="1030" y1="50" x2="1030" y2="404" class="lifeline"/>
-<rect x="834" y="244" width="12" height="14" class="act act-call"/>
-<rect x="1024" y="284" width="12" height="14" class="act act-call"/>
-<rect x="644" y="210" width="12" height="154" class="act act-err"/>
-<rect x="264" y="150" width="12" height="220" class="act act-call"/>
-<rect x="460" y="116" width="12" height="260" class="act act-call"/>
-<rect x="454" y="86" width="12" height="296" class="act act-call"/>
+<text x="1030" y="28" class="t-head">servlet</text>
+<text x="1030" y="43" class="t-headsub ">ServletApiRequest</text>
+<line x1="1030" y1="50" x2="1030" y2="408" class="lifeline"/>
+<rect x="1150" y="10" width="140" height="40" rx="7" class="head"/>
+<text x="1220" y="28" class="t-head">session</text>
+<text x="1220" y="43" class="t-headsub ">ManagedSession</text>
+<line x1="1220" y1="50" x2="1220" y2="408" class="lifeline"/>
+<rect x="1024" y="248" width="12" height="14" class="act act-call"/>
+<rect x="1214" y="288" width="12" height="14" class="act act-call"/>
+<rect x="834" y="214" width="12" height="154" class="act act-err"/>
+<rect x="264" y="154" width="12" height="220" class="act act-call"/>
+<rect x="644" y="120" width="12" height="260" class="act act-call"/>
+<rect x="454" y="86" width="12" height="300" class="act act-call"/>
 <text x="270" y="78" text-anchor="middle" class="t-label mono c-call">doFilter()</text>
 <line x1="86" y1="86" x2="453" y2="86" class="s-call" marker-end="url(#m-call)"/>
-<path d="M466,106 h40 v18 h-34" fill="none" class="s-call" marker-end="url(#m-call)"/>
-<text x="514" y="119" class="t-label mono">doFilter()</text>
-<text x="365" y="142" text-anchor="middle" class="t-label mono c-call">GET /api/devices</text>
-<line x1="460" y1="150" x2="277" y2="150" class="s-call" marker-end="url(#m-call)"/>
-<text x="10" y="176" class="t-step">Expired login's cookie reused</text>
-<text x="460" y="202" text-anchor="middle" class="t-label mono c-call">filter()</text>
-<line x1="276" y1="210" x2="643" y2="210" class="s-call" marker-end="url(#m-call)"/>
-<text x="745" y="236" text-anchor="middle" class="t-label mono c-call">getSession()</text>
-<line x1="656" y1="244" x2="833" y2="244" class="s-call" marker-end="url(#m-call)"/>
-<text x="840" y="276" text-anchor="middle" class="t-label mono c-call">invalidate()</text>
-<line x1="656" y1="284" x2="1023" y2="284" class="s-call" marker-end="url(#m-call)"/>
-<rect x="666" y="302" width="282.3" height="28" rx="7" class="note note-ok"/>
-<text x="678" y="320" class="t-note c-ok">Expiry passed → session invalidated → 401</text>
-<text x="460" y="356" text-anchor="middle" class="t-label c-err bold">raises WebApplicationException</text>
-<line x1="644" y1="364" x2="277" y2="364" class="s-err" marker-end="url(#m-err)"/>
-<text x="555" y="426" text-anchor="middle" class="t-muted t-small">Calls, SQL and exceptions are from the recording.</text>
+<text x="555" y="112" text-anchor="middle" class="t-label mono c-call">doFilter()</text>
+<line x1="466" y1="120" x2="643" y2="120" class="s-call" marker-end="url(#m-call)"/>
+<text x="460" y="146" text-anchor="middle" class="t-label mono c-call">GET /api/devices</text>
+<line x1="650" y1="154" x2="277" y2="154" class="s-call" marker-end="url(#m-call)"/>
+<text x="10" y="180" class="t-step">Expired login's cookie reused</text>
+<text x="555" y="206" text-anchor="middle" class="t-label mono c-call">filter()</text>
+<line x1="276" y1="214" x2="833" y2="214" class="s-call" marker-end="url(#m-call)"/>
+<text x="935" y="240" text-anchor="middle" class="t-label mono c-call">getSession()</text>
+<line x1="846" y1="248" x2="1023" y2="248" class="s-call" marker-end="url(#m-call)"/>
+<text x="1030" y="280" text-anchor="middle" class="t-label mono c-call">invalidate()</text>
+<line x1="846" y1="288" x2="1213" y2="288" class="s-call" marker-end="url(#m-call)"/>
+<rect x="856" y="306" width="282.3" height="28" rx="7" class="note note-ok"/>
+<text x="868" y="324" class="t-note c-ok">Expiry passed → session invalidated → 401</text>
+<text x="555" y="360" text-anchor="middle" class="t-label c-err bold">raises WebApplicationException</text>
+<line x1="834" y1="368" x2="277" y2="368" class="s-err" marker-end="url(#m-err)"/>
+<text x="650" y="430" text-anchor="middle" class="t-muted t-small">Calls, SQL and exceptions are from the recording.</text>
 </svg>
   <div class="legend"><span class="lg lg-call">function call (recorded)</span><span class="lg lg-err">exception (recorded)</span></div>
   </div>

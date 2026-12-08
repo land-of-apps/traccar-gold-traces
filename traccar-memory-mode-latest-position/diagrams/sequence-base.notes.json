@@ -114,5 +114,17 @@
     "Position found \u2192 200"
    ]
   }
+ ],
+ "laneLabels": {
+  "package:org/traccar/api/resource": {
+   "sub": "PositionResource"
+  },
+  "package:org/traccar/api/security": {
+   "sub": "PermissionsService"
+  }
+ },
+ "expand": [
+  "package:org/traccar/storage",
+  "package:org/traccar/web"
  ]
 }

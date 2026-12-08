@@ -303,5 +303,16 @@
   "writeTo",
   "writeTo#1",
   "writeTo#2"
+ ],
+ "laneLabels": {
+  "package:org/traccar/api/security": {
+   "sub": "SecurityRequestFilter"
+  },
+  "package:org/eclipse/jetty/ee10/servlet": {
+   "sub": "ServletApiRequest"
+  }
+ },
+ "expand": [
+  "package:org/traccar/web"
  ]
 }

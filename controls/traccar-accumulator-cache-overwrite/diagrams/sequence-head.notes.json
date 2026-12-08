@@ -255,5 +255,21 @@
   "updateObject#2",
   "updatePosition#1",
   "updatePosition#3"
+ ],
+ "laneLabels": {
+  "package:org/traccar/api/resource": {
+   "sub": "DeviceAccumulatorsTest, DeviceResource"
+  },
+  "package:org/traccar/config": {
+   "sub": "Config"
+  },
+  "package:org/traccar/helper": {
+   "sub": "ConcurrentWeakValueMap"
+  }
+ },
+ "expand": [
+  "package:org/traccar/storage",
+  "package:org/traccar/web",
+  "package:org/traccar/session/cache"
  ]
 }
