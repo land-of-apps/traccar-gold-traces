@@ -1,0 +1,94 @@
+{
+ "hide": [
+  "addObject",
+  "getProperties",
+  "getColumns",
+  "setObject",
+  "getString",
+  "getBoolean",
+  "hasKey",
+  "retrieveWebUrl",
+  "retrieveRemoteAddress",
+  "create",
+  "setValue",
+  "tryAdvance",
+  "sql:SELECT ?"
+ ],
+ "collapse": [],
+ "setup": {
+  "text": "Test setup",
+  "lines": [
+   "An existing user row with administrator = true",
+   "openid.adminGroup is NOT configured"
+  ]
+ },
+ "laneLabels": {
+  "package:database": {
+   "sub": "OpenIdProvider, the test"
+  },
+  "package:security": {
+   "sub": "LoginService"
+  },
+  "package:storage": {
+   "sub": "DatabaseStorage"
+  }
+ },
+ "title": "After the change (HEAD b4a2743c6c, PR 5801)",
+ "subtitle": "Same sign-in. HEAD writes administrator = false: the administrator is demoted.",
+ "pageTitle": "Traccar HEAD",
+ "steps": [
+  {
+   "at": "handleCallback",
+   "heading": "1 \u00b7 Administrator signs in through OpenID"
+  },
+  {
+   "at": "getObject#1",
+   "heading": "2 \u00b7 Traccar finds their user row"
+  },
+  {
+   "at": "updateObject",
+   "heading": "3 \u00b7 New: writes the flag back"
+  },
+  {
+   "at": "getObject#2",
+   "heading": "4 \u00b7 Test reads the row back"
+  }
+ ],
+ "notes": [
+  {
+   "under": "handleCallback",
+   "kind": "info",
+   "heading": "OpenIdProvider.java:177",
+   "mono": true,
+   "lines": [
+    "boolean administrator =",
+    "  adminGroup != null &&",
+    "  userGroups.contains(adminGroup);",
+    "// no admin group \u2192 false, not \"no opinion\""
+   ]
+  },
+  {
+   "end": "updateObject",
+   "kind": "error",
+   "heading": "LoginService.java:135-136 (new)",
+   "lines": [
+    "stored true \u2260 false \u2192 UPDATE tc_users",
+    "SET administrator = false"
+   ]
+  },
+  {
+   "after": "getObject#2",
+   "kind": "error",
+   "lines": [
+    "administrator = false  \u2717 test fails"
+   ]
+  }
+ ],
+ "laneOrder": [
+  "test",
+  "database",
+  "security",
+  "storage",
+  "helper"
+ ]
+}

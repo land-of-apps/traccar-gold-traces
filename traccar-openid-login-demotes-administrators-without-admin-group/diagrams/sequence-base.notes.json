@@ -1,0 +1,78 @@
+{
+ "hide": [
+  "addObject",
+  "getProperties",
+  "getColumns",
+  "setObject",
+  "getString",
+  "getBoolean",
+  "hasKey",
+  "retrieveWebUrl",
+  "retrieveRemoteAddress",
+  "create",
+  "setValue",
+  "tryAdvance",
+  "sql:SELECT ?"
+ ],
+ "collapse": [],
+ "setup": {
+  "text": "Test setup",
+  "lines": [
+   "An existing user row with administrator = true",
+   "openid.adminGroup is NOT configured"
+  ]
+ },
+ "laneLabels": {
+  "package:database": {
+   "sub": "OpenIdProvider, the test"
+  },
+  "package:security": {
+   "sub": "LoginService"
+  },
+  "package:storage": {
+   "sub": "DatabaseStorage"
+  }
+ },
+ "title": "Before the change (BASE 5288bee04a)",
+ "subtitle": "An existing administrator signs in through OpenID. Nothing is written; they stay an administrator.",
+ "pageTitle": "Traccar BASE",
+ "steps": [
+  {
+   "at": "handleCallback",
+   "heading": "1 \u00b7 Administrator signs in through OpenID"
+  },
+  {
+   "at": "getObject#1",
+   "heading": "2 \u00b7 Traccar finds their user row"
+  },
+  {
+   "at": "getObject#2",
+   "heading": "3 \u00b7 Test reads the row back"
+  }
+ ],
+ "notes": [
+  {
+   "end": "login",
+   "kind": "ok",
+   "heading": "LoginService.java (BASE)",
+   "lines": [
+    "Existing user: row returned unchanged.",
+    "No UPDATE runs."
+   ]
+  },
+  {
+   "after": "getObject#2",
+   "kind": "ok",
+   "lines": [
+    "administrator = true  \u2713 test passes"
+   ]
+  }
+ ],
+ "laneOrder": [
+  "test",
+  "database",
+  "security",
+  "storage",
+  "helper"
+ ]
+}

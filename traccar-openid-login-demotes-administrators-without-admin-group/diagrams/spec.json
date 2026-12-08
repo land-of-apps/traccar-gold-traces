@@ -1,0 +1,223 @@
+{
+ "summary": "PR 5801 made OpenID logins sync each user's administrator flag. On servers with no admin group configured, it demotes every administrator on their next login. **Access control, SQL, web requests (the OpenID callback).** Novel: the review found it blind from the recordings; upstream found it three weeks later as issue 5829.",
+ "flow": {
+  "title": "What goes wrong",
+  "steps": [
+   {
+    "title": "Traccar server with OpenID sign-in",
+    "sub": "No admin group configured, so administrators are set by hand in the users table"
+   },
+   {
+    "title": "An administrator signs in through OpenID",
+    "sub": "The provider has no opinion on who is an administrator"
+   },
+   {
+    "title": "PR 5801: sync the administrator flag on every login",
+    "sub": "\"No admin group\" is computed as administrator = false",
+    "tone": "bad"
+   },
+   {
+    "title": "The login writes the flag back to the database",
+    "sub": "UPDATE tc_users SET administrator = false",
+    "tone": "bad"
+   }
+  ],
+  "looks": {
+   "title": "What the user sees",
+   "value": "Login succeeds",
+   "sub": "No error anywhere",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "Administrator demoted",
+   "sub": "Every login undoes a manual fix",
+   "tone": "bad"
+  },
+  "caption": "From the recorded probe test on HEAD b4a2743c6c (PR 5801). Upstream fixed it three weeks later as issue 5829; this review found it from the recordings without knowing that."
+ },
+ "diagrams": [
+  {
+   "name": "sequence-base",
+   "trace": "files/base/gold_traces/baseline/appmaps/junit/org_traccar_database_OpenIdLoginProbeTest_withoutAnAdminGroupAnExistingAdministratorStaysAnAdministrator.appmap.json",
+   "notes": {
+    "hide": [
+     "addObject",
+     "getProperties",
+     "getColumns",
+     "setObject",
+     "getString",
+     "getBoolean",
+     "hasKey",
+     "retrieveWebUrl",
+     "retrieveRemoteAddress",
+     "create",
+     "setValue",
+     "tryAdvance",
+     "sql:SELECT ?"
+    ],
+    "collapse": [],
+    "setup": {
+     "text": "Test setup",
+     "lines": [
+      "An existing user row with administrator = true",
+      "openid.adminGroup is NOT configured"
+     ]
+    },
+    "laneLabels": {
+     "package:database": {
+      "sub": "OpenIdProvider, the test"
+     },
+     "package:security": {
+      "sub": "LoginService"
+     },
+     "package:storage": {
+      "sub": "DatabaseStorage"
+     }
+    },
+    "title": "Before the change (BASE 5288bee04a)",
+    "subtitle": "An existing administrator signs in through OpenID. Nothing is written; they stay an administrator.",
+    "pageTitle": "Traccar BASE",
+    "steps": [
+     {
+      "at": "handleCallback",
+      "heading": "1 \u00b7 Administrator signs in through OpenID"
+     },
+     {
+      "at": "getObject#1",
+      "heading": "2 \u00b7 Traccar finds their user row"
+     },
+     {
+      "at": "getObject#2",
+      "heading": "3 \u00b7 Test reads the row back"
+     }
+    ],
+    "notes": [
+     {
+      "end": "login",
+      "kind": "ok",
+      "heading": "LoginService.java (BASE)",
+      "lines": [
+       "Existing user: row returned unchanged.",
+       "No UPDATE runs."
+      ]
+     },
+     {
+      "after": "getObject#2",
+      "kind": "ok",
+      "lines": [
+       "administrator = true  \u2713 test passes"
+      ]
+     }
+    ],
+    "laneOrder": [
+     "test",
+     "database",
+     "security",
+     "storage",
+     "helper"
+    ]
+   },
+   "caption": "**Before the change** (BASE `5288bee04a`): an existing administrator signs in through OpenID. Their row is read and returned unchanged; the test passes."
+  },
+  {
+   "name": "sequence-head",
+   "trace": "files/head/gold_traces/baseline/appmaps/junit/org_traccar_database_OpenIdLoginProbeTest_withoutAnAdminGroupAnExistingAdministratorStaysAnAdministrator.appmap.json",
+   "notes": {
+    "hide": [
+     "addObject",
+     "getProperties",
+     "getColumns",
+     "setObject",
+     "getString",
+     "getBoolean",
+     "hasKey",
+     "retrieveWebUrl",
+     "retrieveRemoteAddress",
+     "create",
+     "setValue",
+     "tryAdvance",
+     "sql:SELECT ?"
+    ],
+    "collapse": [],
+    "setup": {
+     "text": "Test setup",
+     "lines": [
+      "An existing user row with administrator = true",
+      "openid.adminGroup is NOT configured"
+     ]
+    },
+    "laneLabels": {
+     "package:database": {
+      "sub": "OpenIdProvider, the test"
+     },
+     "package:security": {
+      "sub": "LoginService"
+     },
+     "package:storage": {
+      "sub": "DatabaseStorage"
+     }
+    },
+    "title": "After the change (HEAD b4a2743c6c, PR 5801)",
+    "subtitle": "Same sign-in. HEAD writes administrator = false: the administrator is demoted.",
+    "pageTitle": "Traccar HEAD",
+    "steps": [
+     {
+      "at": "handleCallback",
+      "heading": "1 \u00b7 Administrator signs in through OpenID"
+     },
+     {
+      "at": "getObject#1",
+      "heading": "2 \u00b7 Traccar finds their user row"
+     },
+     {
+      "at": "updateObject",
+      "heading": "3 \u00b7 New: writes the flag back"
+     },
+     {
+      "at": "getObject#2",
+      "heading": "4 \u00b7 Test reads the row back"
+     }
+    ],
+    "notes": [
+     {
+      "under": "handleCallback",
+      "kind": "info",
+      "heading": "OpenIdProvider.java:177",
+      "mono": true,
+      "lines": [
+       "boolean administrator =",
+       "  adminGroup != null &&",
+       "  userGroups.contains(adminGroup);",
+       "// no admin group \u2192 false, not \"no opinion\""
+      ]
+     },
+     {
+      "end": "updateObject",
+      "kind": "error",
+      "heading": "LoginService.java:135-136 (new)",
+      "lines": [
+       "stored true \u2260 false \u2192 UPDATE tc_users",
+       "SET administrator = false"
+      ]
+     },
+     {
+      "after": "getObject#2",
+      "kind": "error",
+      "lines": [
+       "administrator = false  \u2717 test fails"
+      ]
+     }
+    ],
+    "laneOrder": [
+     "test",
+     "database",
+     "security",
+     "storage",
+     "helper"
+    ]
+   },
+   "caption": "**After the change** (HEAD `b4a2743c6c`, PR 5801): the same sign-in now writes `administrator = false` back. The test fails."
+  }
+ ]
+}
