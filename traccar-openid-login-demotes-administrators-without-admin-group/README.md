@@ -1,5 +1,32 @@
 # traccar: OpenID login demotes every administrator when no admin group is configured
 
+## At a glance
+
+![What goes wrong: an administrator signs in through OpenID and is demoted](diagrams/issue-flow.svg)
+
+## What the recordings show
+
+The same recorded test, `withoutAnAdminGroupAnExistingAdministratorStaysAnAdministrator`, on both commits. Every call, query and exception below is from the AppMap recording; the boxes quote the source line behind each step.
+
+**Before the change** (BASE `5288bee04a`): the user row is read and returned unchanged. The test passes.
+
+![Before: no UPDATE, the administrator stays an administrator](diagrams/sequence-base.png)
+
+**After the change** (HEAD `b4a2743c6c`, PR 5801): the login now writes `administrator = false` back. The test fails.
+
+![After: UPDATE tc_users SET administrator = false, the test fails](diagrams/sequence-head.png)
+
+## Reproduce it
+
+```sh
+./reproduce.sh            # rebuild both commits and compare the committed recordings
+RECORD=1 ./reproduce.sh   # also re-run the tests and re-record (JDK 21+, network for Gradle)
+```
+
+Details are in [Reproduce the review](#reproduce-the-review). The diagrams are drawn with the `appmap-diagram` skill from getappmap/skills; the notes behind them are in [`diagrams/`](diagrams/), so they can be drawn again.
+
+---
+
     track          novel, HEAD introduced it; upstream found it three weeks later as issue 5829
     upstream       traccar/traccar
     what it is     GPS tracking server: device protocol decoders, a REST API for users, devices,

@@ -1,0 +1,12 @@
+{
+ "title": "What goes wrong",
+ "steps": [
+  {"title": "Traccar server with OpenID sign-in", "sub": "No admin group configured, so administrators are set by hand in the users table"},
+  {"title": "An administrator signs in through OpenID", "sub": "The provider has no opinion on who is an administrator"},
+  {"title": "PR 5801: sync the administrator flag on every login", "sub": "\"No admin group\" is computed as administrator = false", "tone": "bad"},
+  {"title": "The login writes the flag back to the database", "sub": "UPDATE tc_users SET administrator = false", "tone": "bad"}
+ ],
+ "looks": {"title": "What the user sees", "value": "Login succeeds", "sub": "No error anywhere", "tone": "good"},
+ "actual": {"title": "Actual outcome", "value": "Administrator demoted", "sub": "Every login undoes a manual fix", "tone": "bad"},
+ "caption": "From the recorded probe test on HEAD b4a2743c6c (PR 5801). Upstream fixed it three weeks later as issue 5829; this review found it from the recordings without knowing that."
+}
